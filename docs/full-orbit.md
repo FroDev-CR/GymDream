@@ -10,7 +10,9 @@ Game developers and community organizers often need to show a milestone outside 
 
 The Godot client reports a successful manual repair. A local Node service binds the session to a disposable recipient and submits a sponsored call. The Soroban contract requires the designated issuer's authorization and stores the first ledger for that address. Public readers can call `earned(player)`. Duplicate awards are rejected, and repeated HTTP requests reuse the receipt. This prototype trusts the game client and makes no anti-cheat or wallet ownership claim.
 
-The management game and repair puzzle existed before this entry. Our Full Orbit work begins after public baseline `877f511` and covers the practice flow, bridge, Rust contract, issuer, tests and public verifier. The local demo requires no production credentials. See **How to run** in the README.
+Players can also enter the weekly strategy league from the full game. Each player gets the same budget and schedule. The local server calculates rankings from investment decisions. A passkey can link a persistent profile to a server-managed testnet account. Players can claim a first challenge bonus or a top-five prize after the weekly cutoff. These are native testnet XLM payments with no real-world value. The server determines eligibility.
+
+The management game and repair puzzle existed before this entry. Our Full Orbit work begins after public baseline `877f511` and covers the weekly league, WebAuthn profiles, native testnet payouts, practice flow, bridge, Rust contract, issuer, tests and public verifier. The local demo requires no production credentials. See **How to run** in the README.
 
 - [Source branch](https://github.com/FroDev-CR/GymDream/tree/codex/full-orbit)
 - [Testnet contract](https://stellar.expert/explorer/testnet/contract/CBNPT3UMI743HG7T4K3YVGSEPNLHBCTHOTPTFY6QIR7E3MJ7NVEZ36MG)

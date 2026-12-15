@@ -2,7 +2,7 @@
 
 ## What runs
 
-The jury server binds to 127.0.0.1 only. It serves a fixed list of Godot export files and substitutes the isolated bridge for Clerk and Supabase scripts. Opening the regular export through `node scripts/serve.mjs` keeps the standard guest and optional account paths. The jury sandbox skips loading or writing the player save and pauses the simulation.
+The jury server binds to 127.0.0.1 only. It serves a fixed list of Godot export files and substitutes the isolated bridge for Clerk and Supabase scripts. Opening the regular export through `node scripts/serve.mjs` keeps the standard guest and optional account paths. The [league](league.md) runs in the full game on the root route. The short workshop at `/taller` skips loading or writing the player save and pauses the simulation.
 
 On opening the workshop, the service creates a random session token and picks a fresh public address. It discards the recipient seed. Only a successful manual repair of the starter treadmill triggers the completion signal in Godot. The bridge reports this signal with the session and account. The service requires a started, completed session with that same address. A modified browser can forge the report. The token is held in page memory and the server keeps state in memory for 30 minutes. A page refresh starts a different session.
 
