@@ -2,7 +2,7 @@
 
 ## What runs
 
-The jury server binds to 127.0.0.1 only. It serves a fixed list of Godot export files and substitutes the isolated bridge for Clerk and Supabase scripts. Opening the regular export through `node scripts/serve.mjs` keeps the standard guest and optional account paths. The [league](league.md) runs in the full game on the root route. The short workshop at `/taller` skips loading or writing the player save and pauses the simulation.
+The jury server binds to 127.0.0.1 only. It serves a fixed list of Godot export files and substitutes the isolated bridge for Clerk and Supabase scripts. Opening the regular export through `node scripts/serve.mjs` keeps the standard guest and optional account paths. The [league](league.md) runs inside the full game at `/jugar` or directly at `/liga`. The home page at `/` links to all routes. The short workshop at `/taller` skips loading or writing the player save and pauses the simulation.
 
 On opening the workshop, the service creates a random session token and picks a fresh public address. It discards the recipient seed. Only a successful manual repair of the starter treadmill triggers the completion signal in Godot. The bridge reports this signal with the session and account. The service requires a started, completed session with that same address. A modified browser can forge the report. The token is held in page memory and the server keeps state in memory for 30 minutes. A page refresh starts a different session.
 
@@ -17,13 +17,13 @@ Run the [setup command](../README.md#how-to-run) first, then use a second PowerS
 ```powershell
 .tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tests/smoke.gd
 .tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tests/orbit.gd
-node --test game/tests/web/gym-auth.test.mjs orbit/sessions.test.mjs
+node --test game/tests/web/gym-auth.test.mjs orbit/*.test.mjs
 node orbit/verify.mjs
 node orbit/verify.mjs --horizon
 node orbit/testnet.mjs
 ```
 
-The Godot regression suite passed 1,121 checks. The workshop suite passed six checks using the actual puzzle with a local stand-in for the browser. Six web account tests and four session tests passed. Session tests include a synthetic lost response. The independent verifier checked the live contract hash, constructor, issuer, player, function and ledger against the [browser receipt](../orbit/receipt.json). The live test uses RPC simulation with authorization enforcement for an unauthorized source, simulates an already awarded address and recovers the existing receipt. Those rejection probes do not spend funds or write another award.
+The Godot regression suite passed 1,121 checks. The workshop suite passed eight checks using the actual puzzle with a local stand-in for the browser. The isolated league entry and career checks passed nine assertions. The web suite also exercises account and league flows. Session tests include a synthetic lost response. The independent verifier checked the live contract hash, constructor, issuer, player, function and ledger against the [browser receipt](../orbit/receipt.json). The live test uses RPC simulation with authorization enforcement for an unauthorized source, simulates an already awarded address and recovers the existing receipt. Those rejection probes do not spend funds or write another award.
 
 For an additional HTTP integration run on a disposable deployment, execute `node orbit/http-testnet.mjs` while the local server runs. Match `ORBIT_PORT` to the server if using a custom port. This test deliberately sends a synthetic completion report and writes an actual testnet record to test concurrency and replay. Its hash is separate from the recorded gameplay claim.
 

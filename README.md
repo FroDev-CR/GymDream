@@ -2,7 +2,9 @@
 
 Play the full Godot gym simulator as a guest. Compete with a common weekly budget, repair equipment and optionally claim an achievement and testnet XLM. No production login or external wallet is needed.
 
-![GymDream guest game with weekly league button](docs/screens/league-hud.png)
+[Watch the 31-second walkthrough](docs/demo/GymDream-Full-Orbit.mp4) · [Open a verified testnet receipt](https://stellar.expert/explorer/testnet/tx/6f3ac1d25cb3566a377ec1568cd2008b368134eb1bccfc567a0cac5508e6e0c7)
+
+![The workshop with two customers training in GymDream](docs/screens/guided-gym.png)
 
 ## How to run
 
@@ -14,9 +16,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/orbit.ps1
 
 The first run downloads Godot 4.7.2 and web templates, builds the game, installs locked dependencies and deploys the bundled contract with a new disposable testnet issuer. Wait for the local URL. Subsequent runs reuse the deployment. No environment variables are required. [ORBIT_PORT](orbit/.env.example) defaults to 8787.
 
+### Start here
+
+Open the home page printed by the server, normally [localhost:8787](http://localhost:8787/). The three paths run the same game export.
+
+| Path | What to expect |
+| --- | --- |
+| [Demo guiada](http://localhost:8787/taller) | Two customers are training and the treadmill needs repair. Try the real puzzle and claim in about two minutes, without a passkey. |
+| [Juego completo](http://localhost:8787/jugar) | Create or resume your local career, then open the league from the HUD. |
+| [Probar la liga](http://localhost:8787/liga) | Open the weekly competition directly. Uses the same league profile as the full game. Leaves career saves untouched. |
+
+The silent video uses scripted inputs in Godot. Its final QR code points to the separate browser transaction documented below.
+
 ### Play and compete
 
-1. Open [GymDream](http://localhost:8787/) in a recent Chrome or Edge browser. Set up the gym. Choose **Liga semanal** under **Entrenador**.
+1. Open [GymDream](http://localhost:8787/jugar) in a recent Chrome or Edge browser. Set up the gym. Choose **Liga semanal** under **Entrenador**.
 2. Allocate 20 credits for the same seven-day schedule as other players on this server. Submit a plan and open **Top 5**. A useful first plan is 2 treadmills, 2 bikes and 2 weight stations, with both service sliders at 0.
 3. In **Mis premios**, practice a manual repair. Link a passkey to register the achievement and claim a one-time 1 XLM test bonus after scoring at least 500. The top five can claim 10, 6, 4, 3 and 2 test XLM after Monday at 00:00 in Costa Rica. No real money or withdrawals.
 4. Use **Recuperar mi perfil** with the same passkey on this server to access league history from another browser. The guest career is local to its browser. Read [league rules and trust model](docs/league.md).

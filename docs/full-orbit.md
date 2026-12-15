@@ -17,9 +17,10 @@ The management game and repair puzzle existed before this entry. Our Full Orbit 
 - [Source branch](https://github.com/FroDev-CR/GymDream/tree/codex/full-orbit)
 - [Testnet contract](https://stellar.expert/explorer/testnet/contract/CBNPT3UMI743HG7T4K3YVGSEPNLHBCTHOTPTFY6QIR7E3MJ7NVEZ36MG)
 - [Browser claim](https://stellar.expert/explorer/testnet/tx/6f3ac1d25cb3566a377ec1568cd2008b368134eb1bccfc567a0cac5508e6e0c7)
+- [Walkthrough](demo/GymDream-Full-Orbit.mp4) � Scripted play in Godot with a QR link to the separate browser claim.
 - [Public evidence](../orbit/receipt.json)
 
-## Guion de 60 segundos
+## Guion opcional para presentaci�n en vivo de 60 segundos
 
 | Tiempo | Imagen y acción | Voz |
 | --- | --- | --- |
@@ -39,7 +40,8 @@ Usá el hash de la toma si grabás una partida nueva. El verificador de referenc
 - [ ] Revisar elegibilidad, autoría, licencias y condiciones de publicidad con quienes vayan a participar.
 - [ ] Antes de compartir, revisar el diff desde `877f511`, confirmar que faltan semillas y datos de producción y repetir `node orbit/verify.mjs`.
 - [ ] Con aprobación específica, publicar únicamente la rama sanitizada. Comprobar sin sesión que el enlace de código de arriba abre ese commit. Hasta entonces es un enlace previsto.
-- [ ] Registrar al equipo en DoraHacks y revisar el texto. El video es opcional.
+- [x] Inscripci�n individual en Full Orbit confirmada en DoraHacks.
+- [ ] Revisar el texto y el video antes de compartirlos.
 - [ ] Con aprobación específica, enviar el BUIDL con el enlace público exacto y verificar el estado de entrega. No usar localhost como enlace público.
 
 El [horario de DoraHacks](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) indica del 14 de diciembre de 2026 a las 10 a. m. al 29 de diciembre a las 2 p. m. en Costa Rica (UTC−6). El contador oficial prevalece. Según las [reglas](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules), se evalúa el trabajo del período disponible al cierre. Revisá el estado de la convocatoria antes de enviar.

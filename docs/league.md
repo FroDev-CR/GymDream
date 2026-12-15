@@ -1,6 +1,6 @@
 # GymDream · Weekly league
 
-**Local testnet prototype.** Open [the full game](http://localhost:8787/) after following [How to run](../README.md#how-to-run). The profile and ranking live on the local server. Separate installations have separate leagues. The optional [short workshop](http://localhost:8787/taller) still works with disposable accounts. Its awards do not carry over to league profiles.
+**Local testnet prototype.** Open [the full game](http://localhost:8787/jugar) after following [How to run](../README.md#how-to-run). Use [direct entry](http://localhost:8787/liga) to skip career setup. The profile and ranking live on the local server. Separate installations have separate leagues. The optional [short workshop](http://localhost:8787/taller) still works with disposable accounts. Its awards do not carry over to league profiles.
 
 ## Play
 
