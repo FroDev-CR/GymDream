@@ -1,0 +1,8 @@
+Vending Machine by J-Toastie
+Source: https://poly.pizza/m/ZhziWexNWk
+License: Creative Commons Attribution 3.0 (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+
+Used in GymDream as the drink and snack vending machines. Changes: the
+body is recolored, the glass is made see-through and product shelves are
+added in code.

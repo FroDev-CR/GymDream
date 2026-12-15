@@ -1,0 +1,37 @@
+.tools/
+.godot/
+game/.godot/
+build/
+tmp/
+*.log
+game/export_templates/
+game/feature_profiles/
+game/script_templates/
+game/text_editor_themes/
+
+# Paquetes de assets descargados (solo se versionan los archivos usados)
+*.zip
+assets/_packs/
+_packs/
+game/art_source/
+
+# Claves públicas reales de cuentas (ver docs/cuentas-setup.md)
+game/web/auth-config.local.js
+
+# Archivos locales y respaldos
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.dump
+*.bak
+*.sqlite*
+*.db
+*.tar
+*.bundle
+*.local.js
+*.local.json
+*.save
+backups/

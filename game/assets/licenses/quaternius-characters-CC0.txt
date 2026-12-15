@@ -1,0 +1,11 @@
+Ultimate Modular Men / Ultimate Modular Women
+by Quaternius (https://quaternius.com)
+
+Models used: casual, beach, hoodie, punk (Modular Men) and woman-a (Modular Women),
+downloaded as GLB from poly.pizza, where they are published as Public Domain.
+
+License: CC0 1.0 Universal (Public Domain Dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+You can use these models in personal and commercial projects. Credit is not
+required, but it is given here: thanks to Quaternius.
