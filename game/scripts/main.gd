@@ -11,10 +11,15 @@ func _init():
 	add_child(gym_audio)
 # The optional local jury page injects this bridge before Godot boots.
 var orbit = null
+var league = null
+var league_button: Button
+var league_pause := false
+var league_open := false
 
 func _ready():
 	if OS.has_feature("web"):
 		orbit = JavaScriptBridge.get_interface("GymOrbit")
+		league = JavaScriptBridge.get_interface("GymLeague")
 	if orbit != null:
 		save_path = "user://orbit-sandbox.json"
 		nombre_pendiente = false
@@ -44,6 +49,13 @@ func _ready():
 	if not save_notice.is_empty(): ui.toast(save_notice)
 	if orbit == null:
 		_after_account_load()
+		if league != null:
+			league_button = ui.set_icon(ui.button(ui.root,"Liga semanal",Vector2.ZERO,Vector2(175,42),_open_league,true),"trophy",16)
+			ui._pin_right(league_button,175,344)
+			ui.gold_action(league_button)
+			ui.taller.reto.manual_repair.connect(func(_id): league.repaired())
+			ui.taller.reto.dismissed.connect(_league_return)
+			league.ready()
 	else:
 		ui.root.hide()
 		ui.taller.reto.manual_repair.connect(_orbit_repaired)
@@ -57,7 +69,36 @@ func _save():
 func _orbit_repaired(id: int):
 	if id == -1 and estado_cinta == 100.0: orbit.completed()
 
+func _open_league():
+	if league_open or ui.taller.reto.visible or nombre_pendiente or build_mode or entrenador.activo: return
+	league_pause = paused
+	paused = true
+	league_open = true
+	pointer_down = false
+	touches.clear()
+	league.open()
+
+func _league_return():
+	if league_open: league.open()
+
+func _tick_league():
+	league_button.visible = not (nombre_pendiente or build_mode or ui.drawer.visible or ui.history.visible or ui.week_panel.visible or ui.taller.reto.visible or ui.ventanas.any(func(p): return p.visible))
+	if not league_open: return
+	if league.closeRequested:
+		league.closeRequested = false
+		paused = league_pause
+		league_open = false
+	elif league.practiceRequested:
+		league.practiceRequested = false
+		# Replay the real puzzle on a spare belt. Never damage the player's machine.
+		ui.taller.reto.iniciar("treadmill",_league_win)
+
+func _league_win():
+	league.repaired()
+	ui.taller.reto.cerrar()
+
 func _process(delta):
+	if league != null: _tick_league()
 	if orbit != null and orbit.startRequested:
 		orbit.startRequested = false
 		estado_cinta = 0.0
@@ -120,6 +161,7 @@ func _input(event):
 			paint_stroke = false
 			drag_target = {}
 func _unhandled_input(event):
+	if league_open and not ui.taller.reto.visible: return
 	if orbit != null:
 		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
 			ui.taller.reto.cerrar()
