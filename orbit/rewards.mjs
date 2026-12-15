@@ -12,7 +12,7 @@ export function serial() {
   };
 }
 
-export function rewards(store, cfg, queue, chain=server) {
+export function rewards(store, cfg, queue, chain=server, reserve=()=>{}) {
   const {signer,contract}=cfg;
   const source=signer.publicKey();
   const {db}=store;
@@ -44,6 +44,7 @@ export function rewards(store, cfg, queue, chain=server) {
       }
     }
     if (!row) {
+      reserve();
       const builder=new TransactionBuilder(await chain.getAccount(source),
         {fee:'10000',networkPassphrase:Networks.TESTNET});
       if (badge) {

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test sessions.test.mjs league.test.mjs league-ui.test.mjs league-http.test.mjs",
+    "test": "node --test preview.test.mjs sessions.test.mjs league.test.mjs league-ui.test.mjs league-http.test.mjs",
     "deploy": "node deploy.mjs",
     "start": "node server.mjs",
     "verify": "node verify.mjs",

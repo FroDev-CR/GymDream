@@ -1,4 +1,4 @@
-// Only loaded by the loopback server. No Clerk, wallets, or credentials.
+// Only loaded by the isolated demo server. No Clerk, wallets, or credentials.
 (() => {
   document.documentElement.lang = 'es';
   document.title = 'Primera reparación · GymDream';
@@ -34,7 +34,8 @@
           message('La sesión venció. Volvé a empezar con otra cuenta de prueba.');
           button('Nueva sesión', () => location.reload());
         } else {
-          message('La conexión se interrumpió. Reintentá en esta pestaña para conservar tu progreso.');
+          message(err.status === 429 ? 'La demo alcanzó su límite de solicitudes. Probá más tarde.' :
+            'La conexión se interrumpió. Reintentá en esta pestaña para conservar tu progreso.');
           button('Reintentar', handler);
         }
       }

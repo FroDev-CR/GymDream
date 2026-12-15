@@ -1,4 +1,4 @@
-// Only injected by the loopback league server, never by the regular export.
+// Only injected by the isolated league server, never by the regular export.
 (() => {
   const trial=location.pathname==='/liga';
   const layer=document.createElement('dialog');
@@ -31,7 +31,8 @@
     main.inert=true;
     try { await job(); }
     catch(err) {
-      const msg={expired:'Sesión vencida. Cerrá y abrí la liga.',season:'Terminó la semana. Volvé a abrir la liga.',
+      const msg={busy:'La demo alcanzó su límite de solicitudes. Probá más tarde.',
+        expired:'Sesión vencida. Cerrá y abrí la liga.',season:'Terminó la semana. Volvé a abrir la liga.',
         ineligible:'Todavía no cumpliste los requisitos.',passkey:'No pudimos verificar esa llave. Probá otra vez.',
         review:'Pago pendiente de revisión. Conservamos el recibo para evitar un segundo envío.',
         unsupported:'Tu navegador no admite llaves de acceso. Podés competir como invitado.'};

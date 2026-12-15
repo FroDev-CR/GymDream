@@ -1,3 +1,4 @@
+import {endpoint,previewLimits} from './preview.mjs';
 import {league} from './league.mjs';
 import {passkeys} from './passkeys.mjs';
 import {rewards,serial} from './rewards.mjs';
@@ -15,16 +16,19 @@ const source = cfg.signer.publicKey();
 if (await read(source,cfg.contract,'issuer') !== source) throw Error('Issuer mismatch');
 const queue = serial();
 const issue = issuer(cfg);
-const handle = sessions(s=>queue(()=>issue(s)));
+const handle = sessions(s=>{
+  limit('workshop-award');
+  return queue(()=>issue(s));
+});
 const store = league(process.argv.includes('--ephemeral') ? ':memory:' : new URL('../.orbit/league-'+source+'.sqlite',import.meta.url));
-const pay = rewards(store,cfg,queue);
+const pay = rewards(store,cfg,queue,undefined,()=>limit('league-award'));
 const web = new URL('../build/web/',import.meta.url);
 const port = Number(process.env.ORBIT_PORT || 8787);
-const host = '127.0.0.1:' + port;
-const domain = 'localhost:'+port;
-const local = 'http://'+domain;
+const preview=process.env.ORBIT_PUBLIC_ORIGIN;
+const {domain,local,hosts,bind}=endpoint(port,preview);
+const limit=preview ? previewLimits(store.db) : ()=>{};
 const identify = passkeys(store,cfg,local);
-const cookie = 'gd_league_'+port;
+const cookie = (preview?'__Secure-':'')+'gd_league_'+port;
 const html = readFileSync(new URL('index.html',web),'utf8');
 if (!html.includes('<script src="auth-config.js"></script><script src="gym-auth.js"></script>')) throw Error('Unexpected export');
 const jury = html.replace('lang="en"', 'lang="es"').replace('<script src="auth-config.js"></script><script src="gym-auth.js"></script>',
@@ -50,10 +54,16 @@ http.createServer(async (req,res) => {
     res.end(JSON.stringify(value));
   };
   try {
-    if (![host,domain].includes(req.headers.host)) throw new Problem(403,'host');
+    if (!hosts.includes(req.headers.host)) throw new Problem(403,'host');
     const path = new URL(req.url, local).pathname.slice(1);
+    const client=req.headers['cf-connecting-ip'] || req.socket.remoteAddress;
+    if (req.method==='POST') {
+      if (req.headers.origin!==(preview || 'http://'+req.headers.host) ||
+          req.headers['content-type']!=='application/json') throw new Problem(403,'origin');
+      limit(path==='api/session'?'api/session':'request',client);
+    }
     if (req.method === 'POST' && path.startsWith('league/')) {
-      if (req.headers.host!==domain || req.headers.origin!==local || req.headers['content-type']!=='application/json')
+      if (req.headers.host!==domain)
         throw new Problem(403,'origin');
       const size=Number(req.headers['content-length']);
       if (!size || size>32768) throw new Problem(400,'size');
@@ -64,12 +74,15 @@ http.createServer(async (req,res) => {
       if (!body || typeof body!=='object') throw new Problem(400,'body');
       const action=path.slice(7);
       const setToken=token=> {
-        res.setHeader('Set-Cookie',cookie+'='+token+'; HttpOnly; SameSite=Strict; Path=/league; Max-Age=2592000');
+        res.setHeader('Set-Cookie',cookie+'='+token+'; HttpOnly; SameSite=Strict; Path=/league; Max-Age=2592000'+(preview?'; Secure':''));
         return store.player(token);
       };
       const token=req.headers.cookie?.split('; ').find(c=>c.startsWith(cookie+'='))?.slice(cookie.length+1);
       let p=store.player(token);
-      if (!p && action==='status') p=setToken(store.guest());
+      if (!p && action==='status') {
+        limit('new-guest',client);
+        p=setToken(store.guest());
+      }
       if (!p) throw new Problem(403,'expired');
       if (action==='options') return json(200,await identify(p,action,body));
       if (action==='link') p=setToken(await identify(p,action,body));
@@ -85,8 +98,6 @@ http.createServer(async (req,res) => {
       return json(200,store.status(p));
     }
     if (req.method === 'POST' && path.startsWith('api/')) {
-      if (req.headers.origin !== 'http://'+req.headers.host || req.headers['content-type'] !== 'application/json')
-        throw new Problem(403,'origin');
       const size = Number(req.headers['content-length']);
       if (!size || size>512) throw new Problem(400,'size');
       let raw = '';
@@ -117,4 +128,4 @@ http.createServer(async (req,res) => {
     console.warn('Testnet request failed. Retry in the same session.',err.name);
     json(503,{error:'retry'});
   }
-}).listen(port,'127.0.0.1',()=>console.log('GymDream · Stellar testnet · '+local));
+}).listen(port,bind,()=>console.log('GymDream · Stellar testnet · '+local));

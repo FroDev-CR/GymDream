@@ -38,8 +38,8 @@ Usá el hash de la toma si grabás una partida nueva. El verificador de referenc
 - [x] Probar el taller real, un reclamo de navegador, lectura pública, rechazos, concurrencia y reintento.
 - [x] Probar arranque limpio con emisor desechable independiente.
 - [ ] Revisar elegibilidad, autoría, licencias y condiciones de publicidad con quienes vayan a participar.
-- [ ] Antes de compartir, revisar el diff desde `877f511`, confirmar que faltan semillas y datos de producción y repetir `node orbit/verify.mjs`.
-- [ ] Con aprobación específica, publicar únicamente la rama sanitizada. Comprobar sin sesión que el enlace de código de arriba abre ese commit. Hasta entonces es un enlace previsto.
+- [x] Revisar el diff desde `877f511`, comprobar que no incluye semillas ni configuración privada de producción y repetir `node orbit/verify.mjs`.
+- [x] Publicar únicamente la rama sanitizada con autorización y verificar el árbol de archivos en la API pública de GitHub.
 - [x] Inscripción individual en Full Orbit confirmada en DoraHacks.
 - [ ] Revisar el texto y el video antes de compartirlos.
 - [ ] Con aprobación específica, enviar el BUIDL con el enlace público exacto y verificar el estado de entrega. No usar localhost como enlace público.

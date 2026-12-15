@@ -16,7 +16,7 @@ The profile uses an HttpOnly session cookie valid for 30 days. WebAuthn verifies
 
 League results and payout receipts are kept in the ignored SQLite database under `.orbit/`. One local issuer process serializes all writes to Stellar. Each payout has a unique profile and reward key. The signed envelope is stored before broadcast so retries can recover the same hash. An expired ambiguous transaction is held for review to avoid double payment. If the testnet is reset, use a fresh local deployment.
 
-The server trusts Godot for the repair report. Multiple guest sessions, multiple passkeys and automated strategies are possible. Guest accounts can occupy places on the leaderboard. Neither the score nor the winner list is independently attested on-chain. This prototype has no real funds, cashout, proof of unique person or public multi-server competition. Keep it on loopback.
+The server trusts Godot for the repair report. Multiple guest sessions, multiple passkeys and automated strategies are possible. Guest accounts can occupy places on the leaderboard. Neither the score nor the winner list is independently attested on-chain. This prototype has no real funds, cashout, proof of unique person or public multi-server competition. Local runs use loopback. For a single isolated HTTPS preview see [the deployment notes](full-orbit-tests.md#isolated-https-preview).
 
 ## Checks
 
