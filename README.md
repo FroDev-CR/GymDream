@@ -2,7 +2,7 @@
 
 Play the full Godot gym simulator as a guest. Compete with a common weekly budget, repair equipment and optionally claim an achievement and testnet XLM. No production login or external wallet is needed.
 
-[Watch the 31-second walkthrough](docs/demo/GymDream-Full-Orbit.mp4) · [Open a verified testnet receipt](https://stellar.expert/explorer/testnet/tx/6f3ac1d25cb3566a377ec1568cd2008b368134eb1bccfc567a0cac5508e6e0c7)
+[Watch the 31-second walkthrough](docs/demo/GymDream-Full-Orbit.mp4) Â· [Open a verified testnet receipt](https://stellar.expert/explorer/testnet/tx/6f3ac1d25cb3566a377ec1568cd2008b368134eb1bccfc567a0cac5508e6e0c7)
 
 ![The workshop with two customers training in GymDream](docs/screens/guided-gym.png)
 
