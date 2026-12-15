@@ -8,7 +8,7 @@ Play the full Godot gym simulator as a guest. Compete with a common weekly budge
 
 ## How to run
 
-Use a clean checkout of the Full Orbit branch on Windows 10/11 x64 with PowerShell, tar.exe, Node.js 26 with npm, internet access and a WebGL 2 browser. From the repository root run
+Use a clean checkout of the main branch on Windows 10/11 x64 with PowerShell, tar.exe, Node.js 26 with npm, internet access and a WebGL 2 browser. From the repository root run
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/orbit.ps1
@@ -49,7 +49,7 @@ Run `npm --prefix orbit ci --ignore-scripts` and `node orbit/verify.mjs` to veri
 
 ## Scope and limits
 
-[Baseline 877f511](https://github.com/FroDev-CR/GymDream/commit/877f511c2c034c2555b43b4fb8135a874080fe27) contains the pre-existing gym, repair minigame, controls, guest saves and Clerk/Supabase integration. Its publication date does not represent when the game was built. Full Orbit adds the [Soroban contract](contract/src/lib.rs), isolated practice mode, manual completion signal, web bridge, session issuer, verification tests, weekly strategy competition, WebAuthn profiles and testnet payouts. Compare with `git diff 877f511..HEAD`.
+[Baseline 877f511](https://github.com/FroDev-CR/GymDream/commit/877f511c2c034c2555b43b4fb8135a874080fe27) captures the gym, repair minigame, controls, guest saves and Clerk/Supabase integration developed earlier in December 2026. We published that snapshot on December 15. The [16 Full Orbit commits](https://github.com/FroDev-CR/GymDream/compare/877f511...4aa1edf), also dated December 15, add the [Soroban contract](contract/src/lib.rs), isolated practice mode, manual completion signal, web bridge, session issuer, verification tests, weekly strategy competition, WebAuthn profiles and testnet payouts. Compare with `git diff 877f511..HEAD`.
 
 Godot reports completion. The contract verifies issuer authorization and uniqueness per address. A modified client could report completion. This is a demo of issuer attestation. In the short workshop the disposable recipient key is discarded, so the player cannot recover the account. Short workshop sessions expire in 30 minutes or on restart. League profiles use a separate local database and server-managed testnet accounts. Testnet data may expire or reset. No tradable asset, production access, mainnet or real funds are involved.
 

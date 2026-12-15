@@ -12,9 +12,9 @@ The Godot client reports a successful manual repair. A local Node service binds 
 
 Players can also enter the weekly strategy league from the full game. Each player gets the same budget and schedule. The local server calculates rankings from investment decisions. A passkey can link a persistent profile to a server-managed testnet account. Players can claim a first challenge bonus or a top-five prize after the weekly cutoff. These are native testnet XLM payments with no real-world value. The server determines eligibility.
 
-The management game and repair puzzle existed before this entry. Our Full Orbit work begins after public baseline `877f511` and covers the weekly league, WebAuthn profiles, native testnet payouts, practice flow, bridge, Rust contract, issuer, tests and public verifier. The local demo requires no production credentials. See **How to run** in the README.
+We developed the management game and repair puzzle earlier in December 2026, before the Full Orbit integration. Our Full Orbit work begins after public baseline `877f511` and covers the weekly league, WebAuthn profiles, native testnet payouts, practice flow, bridge, Rust contract, issuer, tests and public verifier. The local demo requires no production credentials. See **How to run** in the README.
 
-- [Source branch](https://github.com/FroDev-CR/GymDream/tree/codex/full-orbit)
+- [Source on main](https://github.com/FroDev-CR/GymDream) · [Full Orbit changes](https://github.com/FroDev-CR/GymDream/compare/877f511...4aa1edf)
 - [Testnet contract](https://stellar.expert/explorer/testnet/contract/CBNPT3UMI743HG7T4K3YVGSEPNLHBCTHOTPTFY6QIR7E3MJ7NVEZ36MG)
 - [Browser claim](https://stellar.expert/explorer/testnet/tx/6f3ac1d25cb3566a377ec1568cd2008b368134eb1bccfc567a0cac5508e6e0c7)
 - [Walkthrough](demo/GymDream-Full-Orbit.mp4) · Scripted play in Godot with a QR link to the separate browser claim.
