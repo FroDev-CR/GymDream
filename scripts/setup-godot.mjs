@@ -17,7 +17,7 @@ async function download(name){
  console.log('Downloaded '+name);
 }
 async function webTemplate(){
- if(fs.existsSync(path.join(dir,'web_release.zip')))return;
+ if(fs.existsSync(path.join(dir,'web_nothreads_release.zip')))return;
  const url=base+'Godot_v4.7.2-stable_export_templates.tpz';
  const head=await fetch(url,{method:'HEAD'});
  if(!head.ok)throw new Error('Template HEAD '+head.status);

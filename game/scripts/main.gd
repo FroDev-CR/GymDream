@@ -9,10 +9,22 @@ var quality: Quality
 
 func _init():
 	add_child(gym_audio)
+# The optional local jury page injects this bridge before Godot boots.
+var orbit = null
+
 func _ready():
-	_choose_account()
+	if OS.has_feature("web"):
+		orbit = JavaScriptBridge.get_interface("GymOrbit")
+	if orbit != null:
+		save_path = "user://orbit-sandbox.json"
+		nombre_pendiente = false
+		tutorial.skip()
+		paused = true
+		estado_cinta = 0.0
+	else:
+		_choose_account()
 	Frente.serie(self)
-	_load_save()
+	if orbit == null: _load_save()
 	_build_materials()
 	_build_world()
 	_build_characters()
@@ -30,10 +42,27 @@ func _ready():
 	_apply_floor()
 	_apply_cosmetics()
 	if not save_notice.is_empty(): ui.toast(save_notice)
-	_after_account_load()
+	if orbit == null:
+		_after_account_load()
+	else:
+		ui.root.hide()
+		ui.taller.reto.manual_repair.connect(_orbit_repaired)
+		ui.taller.reto.dismissed.connect(func(): orbit.closed())
+		orbit.ready()
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.gymReady = true;",true)
+func _save():
+	if orbit == null: super._save()
+
+func _orbit_repaired(id: int):
+	if id == -1 and estado_cinta == 100.0: orbit.completed()
+
 func _process(delta):
+	if orbit != null and orbit.startRequested:
+		orbit.startRequested = false
+		estado_cinta = 0.0
+		ui.taller.reto.opciones(-1)
+
 	if quality==null: quality = Quality.new(get_viewport(),DisplayServer.get_name()!="headless")
 	if quality.update(delta): ui.notify("Calidad gráfica %s: así el juego va más fluido en este equipo." % str(quality.current().name).to_lower())
 	var dt = delta*speed*(idle_rush if rushing() else 1.0) if not paused and not start_screen_open() and not ui.inicio_abierto() else 0.0
@@ -91,6 +120,10 @@ func _input(event):
 			paint_stroke = false
 			drag_target = {}
 func _unhandled_input(event):
+	if orbit != null:
+		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+			ui.taller.reto.cerrar()
+		return
 	if entrenador.editando():
 		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE: entrenador.editor.cancelar()
 		return
