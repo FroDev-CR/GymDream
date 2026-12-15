@@ -25,6 +25,7 @@ test('league UI uses real scoring, swaps tabs, launches practice and returns to 
   window.eval(readFileSync(new URL('league-ui.js',import.meta.url),'utf8'));
   const click=async selector=>{document.querySelector(selector).click();await tick();};
   const bridge=window.GymLeague;
+  assert.equal(bridge.trial,false);
   bridge.ready();
   bridge.open();
   await tick();
@@ -47,4 +48,12 @@ test('league UI uses real scoring, swaps tabs, launches practice and returns to 
   assert.equal(bridge.closeRequested,true);
   store.db.close();
   window.close();
+});
+
+test('direct challenge selects the isolated game setup',()=>{
+  const dom=new JSDOM('<body></body>',{runScripts:'outside-only',url:'http://localhost:8787/liga'});
+  dom.window.eval(readFileSync(new URL('league-ui.js',import.meta.url),'utf8'));
+  assert.equal(dom.window.GymLeague.trial,true);
+  assert.equal(dom.window.document.querySelector('#close').getAttribute('aria-label'),'Volver al inicio');
+  dom.window.close();
 });

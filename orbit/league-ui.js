@@ -1,5 +1,6 @@
 // Only injected by the loopback league server, never by the regular export.
 (() => {
+  const trial=location.pathname==='/liga';
   const layer=document.createElement('dialog');
   layer.id='league';
   layer.setAttribute('aria-label','Liga semanal');
@@ -10,6 +11,7 @@
     <footer>Participación gratis · XLM de prueba sin valor real</footer>`;
   document.body.append(layer);
   const find=s=>layer.querySelector(s);
+  if (trial) find('#close').setAttribute('aria-label','Volver al inicio');
   const main=find('main');
   const labels=['Caminadoras','Bicicletas','Pesas','Limpieza','Atención'];
   let state,plan,tab='plan',locked=false,practice=false;
@@ -91,6 +93,7 @@
     render(); notify('Perfil vinculado.');
   }
   function close(){
+    if (trial) {location.assign('/');return;}
     layer.close();
     window.GymLeague.closeRequested=true;
     document.getElementById('canvas').focus();
@@ -127,7 +130,7 @@
     render();notify('');
   }
   window.GymLeague={
-    closeRequested:false,practiceRequested:false,
+    trial,closeRequested:false,practiceRequested:false,
     ready(){},
     repaired(){repairPending=true;if(!practice)run(refresh);},
     open(){

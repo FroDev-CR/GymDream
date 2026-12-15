@@ -1,6 +1,7 @@
 import {league} from './league.mjs';
 import {passkeys} from './passkeys.mjs';
 import {rewards,serial} from './rewards.mjs';
+import receipt from './receipt.json' with {type:'json'};
 import http from 'node:http';
 import {readFileSync,createReadStream} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -29,7 +30,10 @@ if (!html.includes('<script src="auth-config.js"></script><script src="gym-auth.
 const jury = html.replace('lang="en"', 'lang="es"').replace('<script src="auth-config.js"></script><script src="gym-auth.js"></script>',
   '<link rel="stylesheet" href="orbit.css"><script defer src="bridge.js"></script>');
 const game = jury.replace('orbit.css','league.css').replace('bridge.js','league-ui.js');
+const home=readFileSync(new URL('home.html',import.meta.url),'utf8')
+  .replace('{{HASH}}',receipt.hash).replace('{{LEDGER}}',String(receipt.ledger));
 const assets = new Map([
+  ['demo.mp4','video/mp4'],['home.css','text/css'],['gym.png','image/png'],
   ['league.css','text/css'],['league-ui.js','text/javascript'],
   ['bridge.js','text/javascript'], ['orbit.css','text/css'], ['index.js','text/javascript'],
   ['index.wasm','application/wasm'], ['index.png','image/png'], ['index.pck','application/octet-stream'],
@@ -93,17 +97,19 @@ http.createServer(async (req,res) => {
       return json(200,result);
     }
     if (req.method !== 'GET') throw new Problem(405,'method');
-    if (path === '' || path === 'index.html' || path==='taller') {
+    if (['','index.html','jugar','liga','taller'].includes(path)) {
       if (req.headers.host!==domain && path!=='taller') {
-        res.writeHead(302,{Location:local+'/'});
+        res.writeHead(302,{Location:local+'/'+path});
         return res.end();
       }
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
-      return res.end(path==='taller'?jury:game);
+      return res.end(path==='taller'?jury:['jugar','liga'].includes(path)?game:home);
     }
     if (!assets.has(path)) throw new Problem(404,'unknown');
-    const file = path === 'outfit.ttf' ? new URL('../game/assets/fonts/Outfit.ttf',import.meta.url)
-      : new URL(path,['bridge.js','orbit.css','league.css','league-ui.js'].includes(path) ? import.meta.url : web);
+    const file = path === 'demo.mp4' ? new URL('../docs/demo/GymDream-Full-Orbit.mp4',import.meta.url)
+      : path === 'gym.png' ? new URL('../docs/screens/guided-gym.png',import.meta.url)
+      : path === 'outfit.ttf' ? new URL('../game/assets/fonts/Outfit.ttf',import.meta.url)
+      : new URL(path,['bridge.js','orbit.css','league.css','league-ui.js','home.css'].includes(path) ? import.meta.url : web);
     res.setHeader('Content-Type',assets.get(path));
     createReadStream(fileURLToPath(file)).on('error',()=>res.destroy()).pipe(res);
   } catch (err) {

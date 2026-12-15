@@ -15,6 +15,7 @@
       <button disabled>Preparando el taller…</button>
       <a id="tx" target="_blank" rel="noopener noreferrer" hidden>Ver transacción ↗</a>
       <a id="skip" href="#" hidden>Omitir y volver a practicar</a>
+      <nav><a href="/">Inicio</a><a href="/jugar">Juego completo</a><a href="/liga">Liga</a></nav>
       <small>Sesión de práctica · Sin dinero real</small>
     </div>`;
   document.body.append(dock);

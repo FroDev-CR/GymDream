@@ -13,7 +13,13 @@ test('league HTTP routes, cookies and passkey recovery', {timeout:45000}, async 
   });
   t.after(()=>child.kill());
   await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('Local server unavailable');})]);
-  const page=await (await fetch(origin)).text();
+  const home=await (await fetch(origin)).text();
+  for(const path of ['/taller','/jugar','/liga']) assert.ok(home.includes('href="'+path+'"'));
+  assert.doesNotMatch(home,/index.js|auth-config.js|{{HASH}}/);
+  assert.equal((await fetch(origin+'/gym.png')).status,200);
+  assert.equal((await fetch(origin+'/demo.mp4')).headers.get('content-type'),'video/mp4');
+  assert.match(await (await fetch(origin+'/liga')).text(),/league-ui.js/);
+  const page=await (await fetch(origin+'/jugar')).text();
   assert.match(page,/league-ui.js/);
   assert.doesNotMatch(page,/auth-config.js/);
   assert.match(await (await fetch(origin+'/taller')).text(),/bridge.js/);
