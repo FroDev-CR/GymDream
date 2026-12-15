@@ -1,0 +1,15 @@
+{
+  "name": "gymdream-full-orbit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test sessions.test.mjs",
+    "deploy": "node deploy.mjs",
+    "start": "node server.mjs",
+    "verify": "node verify.mjs",
+    "test:live": "node testnet.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}
