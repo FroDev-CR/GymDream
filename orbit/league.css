@@ -1,0 +1,45 @@
+@font-face{font-family:Outfit;src:url('/outfit.ttf') format('truetype')}
+#league{font:16px Outfit,system-ui,sans-serif;width:min(490px,94vw);max-width:94vw;max-height:94dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;background:#fff4db;color:#173e39;border:2px solid #234f47;border-radius:22px;padding:0;box-shadow:0 5px #173e39,0 20px 50px #122c2850}
+#league::backdrop{background:#0b292995}
+#league *{box-sizing:border-box}
+#league header,#league nav,#league .row,#league .summary,#league .award,#league .rank{display:flex;align-items:center;gap:10px}
+#league header{background:linear-gradient(120deg,#164d46 70%,#1d6257 70%,#1d6257 75%,#164d46 75%);color:#fff4db;padding:16px 22px;justify-content:space-between;border-bottom:4px solid #ebb055}
+#league header small{font-weight:700;letter-spacing:1.7px;font-size:11px;color:#9ce4c7}
+#league h1{font-size:26px;margin:3px 0 0}
+#league h2{font-size:18px;margin:17px 0 7px}
+#league nav{padding:12px 16px 5px;gap:5px}
+#league button,#league a,#league summary{cursor:pointer}
+#league button{background:#f1dbaf;border:1px solid #d1b887;color:#164d46;border-radius:10px;font:600 15px Outfit,system-ui;padding:8px 12px;min-height:36px}
+#league button:hover:enabled{filter:brightness(.95)}
+#league button:disabled{cursor:default;opacity:.45}
+#league button:focus-visible{outline:3px solid #d57839}
+#league #close{background:#fff4db;border:0;font-size:23px;padding:3px;width:38px}
+#league nav button{flex:1;padding:8px 3px;font-size:14px}
+#league nav [aria-pressed=true],#league .primary{background:#1a574f;color:#fff6dc;border-color:#16483e}
+#league .primary,#league .secondary{display:block;width:100%;min-height:43px;margin:8px 0 0}
+#league .primary{box-shadow:0 3px #123a34}
+#league main{padding:8px 20px 3px}
+#league p{font-size:14px;line-height:1.42;margin:10px 0}
+#league .summary{justify-content:space-between;padding:12px 14px;border-radius:13px;background:#d5edce;font-weight:700}
+#league .summary small{display:block;font-size:12px;font-weight:400}
+#league .summary strong{font-size:15px;text-align:right}
+#league table{width:100%;font-size:14px;text-align:center;background:#fffaf0;border-radius:10px;padding:5px}
+#league caption{text-align:left;font-size:13px;font-weight:700;margin-bottom:4px}
+#league th:first-child{text-align:left}
+#league .row{padding:4px 0;border-bottom:1px solid #d9caa6}
+#league .row span,#league .row strong,#league .rank span,#league .award b{flex:1}
+#league .row strong{text-align:right;color:#226e57;font-size:14px}
+#league .row b{min-width:17px;text-align:center}
+#league .row button{font-size:19px;width:42px;padding:3px}
+#league .row small{color:#49655f}
+#league .award,#league .rank{margin:9px 0;padding:13px 10px;border-radius:11px;background:#fffaf0;font-size:14px}
+#league .mine,#league .award button{background:#f7c367}
+#league .rank b{width:22px;text-align:center}
+#league .rank em{font-style:normal;color:#53635c}
+#league .rank strong{min-width:60px;text-align:right}
+#league a{font-size:14px;font-weight:600;color:#11554b}
+#league details{margin:14px 0}
+#league code{display:block;overflow-wrap:anywhere;font-size:13px;user-select:all;padding:10px}
+#league footer{text-align:center;font-size:12px;color:#49655f;padding:10px 10px 14px}
+#league #note:not(:empty){padding:9px 12px;margin:6px 18px;background:#ffe2a5;border-radius:9px;font-size:14px}
+@media(max-width:420px){#league main{padding:8px 12px}#league nav{padding:10px 8px 4px}#league nav button{font-size:12px}#league .rank{gap:5px;font-size:13px}#league .row{gap:6px}}

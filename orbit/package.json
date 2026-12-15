@@ -1,0 +1,20 @@
+{
+  "name": "gymdream-full-orbit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test preview.test.mjs sessions.test.mjs league.test.mjs league-ui.test.mjs league-http.test.mjs",
+    "deploy": "node deploy.mjs",
+    "start": "node server.mjs",
+    "verify": "node verify.mjs",
+    "test:live": "node testnet.mjs",
+    "test:league-live": "node league-live.mjs"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "14.2.1",
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "devDependencies": {
+    "jsdom": "31.3.0"
+  }
+}

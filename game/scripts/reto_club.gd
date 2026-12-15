@@ -1,5 +1,8 @@
 extends Control
 
+signal manual_repair(id: int)
+signal dismissed
+
 # Cada estación define su propio objetivo. Las piezas comparten controles
 # táctiles, feedback y el cierre del reto, nunca los efectos en la partida.
 const T = preload("res://scripts/ui_theme.gd")
@@ -87,6 +90,7 @@ func cerrar():
 	if not visible: return
 	hide()
 	ui.game.paused = pausa_anterior
+	dismissed.emit()
 	equipo = -2
 	acabado = Callable()
 	ui.game.ui.refresh()
@@ -147,7 +151,9 @@ func _pagar():
 	if visible and tipo=="" and ui.game.reparar_individual(equipo,false): _confirmar()
 
 func _premio():
-	if ui.game.reparar_individual(equipo,true): _confirmar()
+	if ui.game.reparar_individual(equipo,true):
+		manual_repair.emit(equipo)
+		_confirmar()
 	else: cerrar()
 
 func _confirmar():

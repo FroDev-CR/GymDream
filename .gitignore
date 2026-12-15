@@ -35,3 +35,8 @@ game/web/auth-config.local.js
 *.local.json
 *.save
 backups/
+
+node_modules/
+contract/target/
+.orbit/
+!.env.example

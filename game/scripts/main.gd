@@ -9,10 +9,30 @@ var quality: Quality
 
 func _init():
 	add_child(gym_audio)
+# The optional local jury page injects this bridge before Godot boots.
+const OrbitShowcase = preload("res://scripts/orbit_showcase.gd")
+var orbit = null
+var league = null
+var league_button: Button
+var league_pause := false
+var league_open := false
+var league_trial := false
+
 func _ready():
-	_choose_account()
+	if OS.has_feature("web"):
+		orbit = JavaScriptBridge.get_interface("GymOrbit")
+		league = JavaScriptBridge.get_interface("GymLeague")
+		league_trial = league != null and bool(league.trial)
+	if orbit != null or league_trial:
+		save_path = "user://orbit-sandbox.json"
+		nombre_pendiente = false
+		tutorial.skip()
+		paused = true
+		estado_cinta = 0.0
+	else:
+		_choose_account()
 	Frente.serie(self)
-	_load_save()
+	if orbit == null and not league_trial: _load_save()
 	_build_materials()
 	_build_world()
 	_build_characters()
@@ -30,16 +50,75 @@ func _ready():
 	_apply_floor()
 	_apply_cosmetics()
 	if not save_notice.is_empty(): ui.toast(save_notice)
-	_after_account_load()
+	if orbit == null:
+		if not league_trial: _after_account_load()
+		if league != null:
+			league_button = ui.set_icon(ui.button(ui.root,"Liga semanal",Vector2.ZERO,Vector2(175,42),_open_league,true),"trophy",16)
+			ui._pin_right(league_button,175,344)
+			ui.gold_action(league_button)
+			ui.taller.reto.manual_repair.connect(func(_id): league.repaired())
+			ui.taller.reto.dismissed.connect(_league_return)
+			league.ready()
+			if league_trial:
+				OrbitShowcase.prepare(self)
+				ui.root.hide()
+				_open_league()
+	else:
+		OrbitShowcase.prepare(self)
+		ui.root.hide()
+		ui.taller.reto.manual_repair.connect(_orbit_repaired)
+		ui.taller.reto.dismissed.connect(func(): orbit.closed())
+		orbit.ready()
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.gymReady = true;",true)
+func _save():
+	if orbit == null and not league_trial: super._save()
+
+func _orbit_repaired(id: int):
+	if id == -1 and estado_cinta == 100.0: orbit.completed()
+
+func _open_league():
+	if league_open or ui.taller.reto.visible or nombre_pendiente or build_mode or entrenador.activo: return
+	league_pause = paused
+	paused = true
+	league_open = true
+	pointer_down = false
+	touches.clear()
+	league.open()
+
+func _league_return():
+	if league_open: league.open()
+
+func _tick_league():
+	league_button.visible = not (nombre_pendiente or build_mode or ui.drawer.visible or ui.history.visible or ui.week_panel.visible or ui.taller.reto.visible or ui.ventanas.any(func(p): return p.visible))
+	if not league_open: return
+	if league.closeRequested:
+		league.closeRequested = false
+		paused = league_pause
+		league_open = false
+	elif league.practiceRequested:
+		league.practiceRequested = false
+		# Replay the real puzzle on a spare belt. Never damage the player's machine.
+		ui.taller.reto.iniciar("treadmill",_league_win)
+
+func _league_win():
+	league.repaired()
+	ui.taller.reto.cerrar()
+
 func _process(delta):
+	if league != null: _tick_league()
+	if orbit != null or league_trial: OrbitShowcase.animate(self,delta)
+	if orbit != null and orbit.startRequested:
+		orbit.startRequested = false
+		estado_cinta = 0.0
+		ui.taller.reto.opciones(-1)
+
 	if quality==null: quality = Quality.new(get_viewport(),DisplayServer.get_name()!="headless")
 	if quality.update(delta): ui.notify("Calidad gráfica %s: así el juego va más fluido en este equipo." % str(quality.current().name).to_lower())
 	var dt = delta*speed*(idle_rush if rushing() else 1.0) if not paused and not start_screen_open() and not ui.inicio_abierto() else 0.0
 	_tick_cloud(delta)
 	elapsed += dt
-	receptionist.animate(dt,"idle")
+	if orbit == null and not league_trial: receptionist.animate(dt,"idle")
 	_update_sky()
 	_actualizar_puertas(dt)
 	if dt>0:
@@ -91,6 +170,11 @@ func _input(event):
 			paint_stroke = false
 			drag_target = {}
 func _unhandled_input(event):
+	if league_open and not ui.taller.reto.visible: return
+	if orbit != null:
+		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+			ui.taller.reto.cerrar()
+		return
 	if entrenador.editando():
 		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE: entrenador.editor.cancelar()
 		return
