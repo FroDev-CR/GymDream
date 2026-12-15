@@ -10,17 +10,20 @@ var quality: Quality
 func _init():
 	add_child(gym_audio)
 # The optional local jury page injects this bridge before Godot boots.
+const OrbitShowcase = preload("res://scripts/orbit_showcase.gd")
 var orbit = null
 var league = null
 var league_button: Button
 var league_pause := false
 var league_open := false
+var league_trial := false
 
 func _ready():
 	if OS.has_feature("web"):
 		orbit = JavaScriptBridge.get_interface("GymOrbit")
 		league = JavaScriptBridge.get_interface("GymLeague")
-	if orbit != null:
+		league_trial = league != null and bool(league.trial)
+	if orbit != null or league_trial:
 		save_path = "user://orbit-sandbox.json"
 		nombre_pendiente = false
 		tutorial.skip()
@@ -29,7 +32,7 @@ func _ready():
 	else:
 		_choose_account()
 	Frente.serie(self)
-	if orbit == null: _load_save()
+	if orbit == null and not league_trial: _load_save()
 	_build_materials()
 	_build_world()
 	_build_characters()
@@ -48,7 +51,7 @@ func _ready():
 	_apply_cosmetics()
 	if not save_notice.is_empty(): ui.toast(save_notice)
 	if orbit == null:
-		_after_account_load()
+		if not league_trial: _after_account_load()
 		if league != null:
 			league_button = ui.set_icon(ui.button(ui.root,"Liga semanal",Vector2.ZERO,Vector2(175,42),_open_league,true),"trophy",16)
 			ui._pin_right(league_button,175,344)
@@ -56,7 +59,12 @@ func _ready():
 			ui.taller.reto.manual_repair.connect(func(_id): league.repaired())
 			ui.taller.reto.dismissed.connect(_league_return)
 			league.ready()
+			if league_trial:
+				OrbitShowcase.prepare(self)
+				ui.root.hide()
+				_open_league()
 	else:
+		OrbitShowcase.prepare(self)
 		ui.root.hide()
 		ui.taller.reto.manual_repair.connect(_orbit_repaired)
 		ui.taller.reto.dismissed.connect(func(): orbit.closed())
@@ -64,7 +72,7 @@ func _ready():
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.gymReady = true;",true)
 func _save():
-	if orbit == null: super._save()
+	if orbit == null and not league_trial: super._save()
 
 func _orbit_repaired(id: int):
 	if id == -1 and estado_cinta == 100.0: orbit.completed()
@@ -99,6 +107,7 @@ func _league_win():
 
 func _process(delta):
 	if league != null: _tick_league()
+	if orbit != null or league_trial: OrbitShowcase.animate(self,delta)
 	if orbit != null and orbit.startRequested:
 		orbit.startRequested = false
 		estado_cinta = 0.0
@@ -109,7 +118,7 @@ func _process(delta):
 	var dt = delta*speed*(idle_rush if rushing() else 1.0) if not paused and not start_screen_open() and not ui.inicio_abierto() else 0.0
 	_tick_cloud(delta)
 	elapsed += dt
-	receptionist.animate(dt,"idle")
+	if orbit == null and not league_trial: receptionist.animate(dt,"idle")
 	_update_sky()
 	_actualizar_puertas(dt)
 	if dt>0:

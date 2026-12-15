@@ -30,6 +30,12 @@ func run():
 	root.add_child(game)
 	game.set_process(false)
 	var workshop = game.ui.taller.reto
+	check(game.clients.filter(func(c): return c.stage=="training" and c.node.visible).size()==2, "Two clients demonstrate equipment")
+	check(game.decorations.size()==4 and game.estado_cinta==0, "Demo has equipment and one broken treadmill")
+	if DisplayServer.get_name()!="headless":
+		for i in 8: await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/screens/guided-gym.png"))
 	check(practice.loaded and game.paused and not game.cloud.enabled and game.save_path != game.SAVE_PATH, "Isolated workshop")
 	practice.startRequested = true
 	game._process(0.01)

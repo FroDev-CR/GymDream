@@ -63,4 +63,13 @@ func run():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	game.queue_free()
 	await process_frame
+	var demo = load("res://main.tscn").instantiate()
+	demo.league = League.new()
+	demo.league_trial = true
+	root.add_child(demo)
+	demo.set_process(false)
+	check(demo.league.shown==1 and demo.league_open and demo.paused, "Direct league opens without setup")
+	check(demo.save_path!=demo.SAVE_PATH and not demo.cloud.enabled and not demo.ui.root.visible, "Direct league isolates career")
+	demo.queue_free()
+	await process_frame
 	quit(failures)
