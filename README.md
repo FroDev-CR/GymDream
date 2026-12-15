@@ -1,4 +1,4 @@
-# GymDream · Primera reparación
+# GymDream · Liga semanal y Primera reparación
 
 Play the full Godot gym simulator as a guest. Compete with a common weekly budget, repair equipment and optionally claim an achievement and testnet XLM. No production login or external wallet is needed.
 

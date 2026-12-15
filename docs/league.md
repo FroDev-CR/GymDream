@@ -20,6 +20,8 @@ The server trusts Godot for the repair report. Multiple guest sessions, multiple
 
 ## Checks
 
+Run the setup command first. The HTTP test uses a separate ephemeral server on port 18787, the local testnet issuer configuration and an in-memory league database. It never attempts an eligible payment.
+
 ```powershell
 npm --prefix orbit test
 node --test game/tests/web/gym-auth.test.mjs

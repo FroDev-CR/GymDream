@@ -15,7 +15,7 @@ if (await read(source,cfg.contract,'issuer') !== source) throw Error('Issuer mis
 const queue = serial();
 const issue = issuer(cfg);
 const handle = sessions(s=>queue(()=>issue(s)));
-const store = league(new URL('../.orbit/league-'+source+'.sqlite',import.meta.url));
+const store = league(process.argv.includes('--ephemeral') ? ':memory:' : new URL('../.orbit/league-'+source+'.sqlite',import.meta.url));
 const pay = rewards(store,cfg,queue);
 const web = new URL('../build/web/',import.meta.url);
 const port = Number(process.env.ORBIT_PORT || 8787);
@@ -47,7 +47,7 @@ http.createServer(async (req,res) => {
   };
   try {
     if (![host,domain].includes(req.headers.host)) throw new Problem(403,'host');
-    const path = new URL(req.url, origin).pathname.slice(1);
+    const path = new URL(req.url, local).pathname.slice(1);
     if (req.method === 'POST' && path.startsWith('league/')) {
       if (req.headers.host!==domain || req.headers.origin!==local || req.headers['content-type']!=='application/json')
         throw new Problem(403,'origin');
