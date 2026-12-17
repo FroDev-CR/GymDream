@@ -65,44 +65,68 @@ render("clank", 1.2, lambda t, n: 0.3*math.exp(-22*(t % 1.2))*(tone(1800, t)+0.6
 
 
 def music():
-    """Loop suave de 8 compases: acordes de piano eléctrico, bajo y percusión leve."""
-    beat = 60 / 84
-    length = round(32 * beat * RATE)
+    """Pasos de luz · deep house, 120 BPM. Circular tails keep all 32 bars seamless."""
+    beat = RATE // 2
+    length = 128 * beat
     mix = [0.0] * length
-    rng = random.Random(84)
+    rng = random.Random(120)
+    sin, exp = math.sin, math.exp
 
-    def note(start, seconds, hz, gain, decay, partials):
-        first = round(start * RATE)
-        for i in range(round(seconds * RATE)):
+    def voice(start, duration, midi, gain, decay, attack=0.01, detune=1):
+        first = round(start * beat)
+        omega = TAU * 440 * 2 ** ((midi - 69) / 12) * detune
+        for i in range(round(duration * RATE)):
             t = i / RATE
-            env = min(1, t / 0.012) * math.exp(-decay * t) * min(1, (seconds - t) / 0.06)
-            value = sum(g * math.sin(TAU * hz * m * t) for m, g in partials)
-            # Las colas dan la vuelta al inicio: la unión no se oye.
-            mix[(first + i) % length] += gain * env * value
+            env = min(1, t / attack, (duration - t) / 0.08) * exp(-decay * t)
+            x = omega * t
+            wavelet = sin(x) + 0.29 * sin(2*x) + 0.11 * sin(3*x) * exp(-4*t)
+            mix[(first + i) % length] += gain * env * wavelet
 
-    def midi(n):
-        return 440 * 2 ** ((n - 69) / 12)
+    def noise(start, duration, gain, decay, hat):
+        first = round(start * beat)
+        low = 0
+        for i in range(round(duration * RATE)):
+            raw = rng.uniform(-1, 1)
+            low += 0.54 * (raw - low)
+            value = raw - low if hat else low
+            mix[(first+i) % length] += gain * value * exp(-decay*i/RATE)
 
-    keys = [(1, 1.0), (2, 0.28), (3, 0.07)]
-    bass = [(1, 1.0), (2, 0.2)]
-    chords = [(45, [60, 64, 67, 71]), (41, [60, 64, 65, 69]), (48, [59, 64, 67, 71]), (43, [59, 62, 65, 69])]
-    melody = [(0, 76), (1.5, 79), (3, 74), (8, 72), (9.5, 76), (11, 69), (16, 71), (17.5, 74), (19, 79), (24, 77), (25.5, 74), (27, 71)]
-    for i, (root, tones) in enumerate(chords):
-        bar = i * 8
-        for hit, strength in ((0, 1.0), (2.5, 0.6), (4, 0.85), (6.5, 0.55)):
-            for k, tone_number in enumerate(tones):
-                note((bar + hit) * beat + k * 0.012, 2.2, midi(tone_number), 0.05 * strength, 1.5, keys)
-        for hit, offset in ((0, 0), (3, 0), (4, 7), (6, 0)):
-            note((bar + hit) * beat, 0.9, midi(root - 5 + offset if offset else root), 0.12, 2.2, bass)
-    for start, number in melody:
-        note(start * beat, 1.6, midi(number), 0.045, 1.9, keys)
-    for step in range(64):
-        start = round(step * beat / 2 * RATE)
-        loud = 0.018 if step % 2 else 0.008
-        for i in range(round(0.05 * RATE)):
-            mix[(start + i) % length] += loud * rng.uniform(-1, 1) * math.exp(-70 * i / RATE)
-    for step in range(0, 32, 2):
-        note(step * beat, 0.22, 58, 0.16, 16, [(1, 1.0)])
+    # Dm9 / Bbmaj9 / Fmaj9 / C6/9
+    chords = [(38, [53, 57, 60, 64]), (34, [53, 57, 60, 62]),
+              (29, [52, 55, 57, 60]), (36, [52, 55, 57, 62])]
+    for bar in range(32):
+        at = bar * 4
+        root, chord = chords[(bar // 2) % 4]
+        bridge = 16 <= bar < 20
+        for k, key in enumerate(chord):
+            voice(at + .02*k, 2.35, key, .036, .69, .25, 1.002)
+            for phase, velocity in ((.51, 1), (1.78, .63), (3.03, .46)):
+                voice(at+phase+k*.009, .78, key+12, .042*velocity, 4.6)
+        if not bridge:
+            for phase, interval in ((.48, 0), (1.52, 0), (2.53, 12), (3.49, 0)):
+                voice(at+phase, .29, root+interval, .174, 3.6)
+            if bar % 2:
+                voice(at+2.02, .19, root+7, .095, 6)
+        if bar % 8 in (2, 3, 6, 7) or bridge:
+            for phase, index in ((.25, 2), (1.5, 3), (2.77, bar % 2)):
+                for echo in range(3):
+                    voice(at+phase+.75*echo, .85, chord[index]+12, .063*(.38**echo), 4)
+    for i in range(length):
+        pulse = (i % beat) / RATE
+        mix[i] *= 1 - .79 * exp(-11*pulse)
+    for step in range(128):
+        if not 64 <= step < 79 and step % 32 != 31:
+            for i in range(round(.39*RATE)):
+                t = i / RATE
+                phase = 48*t + 2.65*(1-exp(-42*t))
+                mix[step*beat+i] += .52 * min(1, t/.002) * sin(TAU*phase) * exp(-12*t)
+        if step % 2 and not 64 <= step < 76:
+            for offset in (0, .023, .045):
+                noise(step+offset, .10, .076, 46, False)
+            noise(step+.055, .27, .046, 19, False)
+        noise(step+.515, .22, .082 if step % 2 else .062, 23, True)
+        if 16 <= step < 64 or step >= 80:
+            noise(step+.79, .07, .039, 67, True)
     peak = max(abs(v) for v in mix)
     data = b"".join(struct.pack("<h", round(26000 * v / peak)) for v in mix)
     with wave.open(str(OUT / "music.wav"), "wb") as file:

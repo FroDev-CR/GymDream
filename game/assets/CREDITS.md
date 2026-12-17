@@ -14,7 +14,7 @@
 | Ultimate Modular Women (clientas: woman-a; se repintan ropa, piel y pelo y se ajustan las poses) | assets/models/quaternius/woman-a.glb | Quaternius (quaternius.com) | CC0 1.0 (ver assets/licenses/quaternius-characters-CC0.txt) | https://poly.pizza/m/qJ2gsTUBHL |
 
 | 20 efectos de edición, materiales, compras, recepción y expendedoras | assets/audio/club/*.wav | Originales de GymDream, sintetizados con tools/sonidos_club.py | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Síntesis local sin muestras externas. |
-| Música de fondo, ambiente, pasos, motor, pedales, remo, pesas, moneda, botón, meta, nivel y colocar | assets/audio/*.wav | Originales de GymDream, sintetizados por scripts/synthesize-gym.py | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Síntesis local, sin muestras externas. |
+| Música de fondo «Pasos de luz» (deep house, 120 BPM), ambiente, pasos, motor, pedales, remo, pesas, moneda, botón, meta, nivel y colocar | assets/audio/*.wav | Originales de GymDream, sintetizados por scripts/synthesize-gym.py | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Síntesis local, sin muestras externas. |
 
 ## Bibliotecas web de cuentas
 
