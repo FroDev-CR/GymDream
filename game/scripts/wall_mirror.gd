@@ -12,6 +12,7 @@ const PARED_IZQUIERDA = 1 << 11
 const PARED_FONDO = 1 << 12
 # Reflection refreshes per second and its widest capture in pixels; the
 # graphics quality (quality.gd) lowers them on slow devices.
+static var last_capture_frame = -1
 static var refresh_rate = 12.0
 static var max_width = 480
 var soporte := 0
@@ -110,6 +111,12 @@ func _process(delta):
 	var pantalla = Rect2(Vector2.ZERO,extent)
 	var radio = (PANEL.length()*0.5)*extent.y/observer.size
 	if not pantalla.grow(radio).has_point(observer.unproject_position(centro)): return
+	# Spread reflected scene draws across frames, even with a wall of mirrors.
+	var frame = Engine.get_process_frames()
+	if last_capture_frame==frame:
+		elapsed = 1.0/refresh_rate
+		return
+	last_capture_frame = frame
 	# Centrar la cámara virtual sobre el vidrio conserva la escala ortográfica.
 	# Cuantizar la resolución evita reasignar el viewport en cada paso del zoom.
 	var ancho = clampi(ceili(extent.y*ENCUADRE.x/observer.size/32)*32,96,int(max_width*0.64))

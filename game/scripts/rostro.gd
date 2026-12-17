@@ -12,6 +12,7 @@ const LABIOS_MUJER = ["b4504c","a9433f","c0605e"]
 const LABIOS_HOMBRE = "9c4a3d"
 const BARBAS = ["","","sombra","corta"]
 static var hechos := {}
+static var peatones := {}
 
 # Rasgos de alguien: siempre los mismos para la misma semilla.
 static func rasgos(semilla: int, mujer: bool, pelo: Color, piel: Color) -> Dictionary:
@@ -20,17 +21,20 @@ static func rasgos(semilla: int, mujer: bool, pelo: Color, piel: Color) -> Dicti
 	var tonos = IRIS.size() if piel.get_luminance()>0.55 else 3
 	return {"mujer":mujer,"pelo":pelo.to_html(false),"iris":IRIS[h%tonos],"labios":LABIOS_MUJER[(h/7)%3] if mujer else LABIOS_HOMBRE,"barba":"" if mujer else BARBAS[(h/11)%BARBAS.size()]}
 
-static func textura(r: Dictionary) -> Texture2D:
+static func textura(r: Dictionary, exterior := false) -> Texture2D:
+	# Street walkers never enter the gym. Limit both raster cost and long-session memory.
+	var cache = peatones if exterior else hechos
 	var clave = str(r)
-	if hechos.has(clave): return hechos[clave]
+	if cache.has(clave): return cache[clave]
 	var imagen = Image.new()
-	if imagen.load_svg_from_string(svg(r))!=OK:
+	if imagen.load_svg_from_string(svg(r),0.25 if exterior else 1.0)!=OK:
 		push_error("No se pudo dibujar el rostro.")
 		return null
 	imagen.fix_alpha_edges()
 	imagen.generate_mipmaps()
-	hechos[clave] = ImageTexture.create_from_image(imagen)
-	return hechos[clave]
+	if exterior and cache.size()>=24: cache.erase(cache.keys()[0])
+	cache[clave] = ImageTexture.create_from_image(imagen)
+	return cache[clave]
 
 static func svg(r: Dictionary) -> String:
 	var lado = _ojo(r)+_ceja(r)+_mejilla(r)

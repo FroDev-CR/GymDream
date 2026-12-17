@@ -72,12 +72,13 @@ func _construir_secciones():
 func refrescar_catalogo():
 	if is_instance_valid(cupos):
 		var dentro = game.visitas_presentes()
-		var maximo = game.aforo()
+		var capacidad = game.capacidad()
+		var maximo = capacidad.aforo
 		var cola = game.admision.fila.size()
 		cupos.visible = not drawer.visible and not game.nombre_pendiente
 		cupos.text = "Aforo  %d / %d" % [dentro,maximo]
 		if cola>0: cupos.text += "   ·   %d en espera"%cola
-		else: cupos.text += "   ·   Alcance %d %%" % game.capacidad().alcance
+		else: cupos.text += "   ·   Alcance %d %%" % capacidad.alcance
 		cupos.tooltip_text = "Ver la fila, las visitas y el aporte de cada mejora."
 		registro.actualizar()
 	if exterior.is_visible_in_tree(): exterior.actualizar()
@@ -306,7 +307,11 @@ func _estado_gama(entry):
 	entry.button.disabled = not unlocked
 	entry.button.text = "Colocar · "+str(Content.price(entry.kind,entry.model)) if unlocked else "Nivel "+str(nivel)
 
+# Changing the model already updates its individual card in _cambiar_gama.
+var catalog_level := -1
 func _refresh_catalog_locks():
+	if catalog_level==game.sim.level: return
+	catalog_level = game.sim.level
 	for entry in catalog_buttons:
 		_estado_gama(entry)
 
@@ -325,8 +330,16 @@ func _freeze_after_drawn(container: Control, viewport: SubViewport):
 		if state.frames<PREVIEW_FRAMES: return
 		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		RenderingServer.frame_post_draw.disconnect(state.watch)
-	RenderingServer.frame_post_draw.connect(state.watch)
+	var on_visibility = func():
+		if state.frames>=PREVIEW_FRAMES: return
+		var watching = RenderingServer.frame_post_draw.is_connected(state.watch)
+		if container.is_visible_in_tree():
+			if not watching: RenderingServer.frame_post_draw.connect(state.watch)
+		elif watching: RenderingServer.frame_post_draw.disconnect(state.watch)
+	container.visibility_changed.connect(on_visibility)
+	on_visibility.call()
 	container.tree_exiting.connect(func():
+		container.visibility_changed.disconnect(on_visibility)
 		if RenderingServer.frame_post_draw.is_connected(state.watch):
 			RenderingServer.frame_post_draw.disconnect(state.watch)
 		state.erase("watch"),CONNECT_ONE_SHOT)

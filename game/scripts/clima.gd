@@ -7,8 +7,7 @@ var ambiente: Environment
 var lampara := OmniLight3D.new()
 var lluvia := MultiMeshInstance3D.new()
 var area := Vector2.ZERO
-var tiempo := 0.0
-var acumulado := 0.0
+var lluvia_mat: ShaderMaterial
 var semillas := PackedVector3Array()
 
 func montar(g):
@@ -40,7 +39,10 @@ func actualizar(g,hora):
 	if ambiente:
 		ambiente.ambient_light_color = Color("dfecff").lerp(Color("e7c4ac"),tarde).lerp(Color("7692cb"),noche)
 		ambiente.ambient_light_energy = 0.49-0.09*noche-0.055*nubes
-	area = Vector2(g.grid_size())*0.25
+	var nueva = Vector2(g.grid_size())*0.25
+	if nueva!=area:
+		area = nueva
+		if lluvia_mat: lluvia_mat.set_shader_parameter("roof",area)
 	position = g.centro_local()
 	lampara.position = g.floor_offset(g.active_floor)+Vector3.UP*3.45
 	lampara.omni_range = 4+area.length()
@@ -49,36 +51,26 @@ func actualizar(g,hora):
 	if actual==estado: return
 	actual = estado
 	lluvia.visible = actual!="seco"
-	set_process(lluvia.visible)
 	if lluvia.visible: _precipitacion()
 
 func _precipitacion():
 	var nieve = actual=="nieve"
 	var gota = QuadMesh.new()
 	gota.size = Vector2(0.065,0.065) if nieve else Vector2(0.019,0.31)
-	var mat = StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color("fffaffed") if nieve else Color("bde6ffac")
-	gota.material = mat
+	# Animate the seeds on the GPU instead of uploading 640 transforms per tick.
+	lluvia_mat = ShaderMaterial.new()
+	lluvia_mat.shader = preload("res://scripts/precipitacion.gdshader")
+	lluvia_mat.set_shader_parameter("snow",nieve)
+	lluvia_mat.set_shader_parameter("roof",area)
+	gota.material = lluvia_mat
 	var lote = MultiMesh.new()
 	lote.transform_format = MultiMesh.TRANSFORM_3D
+	lote.use_custom_data = true
 	lote.mesh = gota
 	lote.instance_count = GOTAS
-	lluvia.multimesh = lote
-	_process(0.05)
-
-func _process(delta):
-	acumulado += delta
-	if acumulado<0.033 or not lluvia.visible or not lluvia.multimesh: return
-	tiempo += acumulado
-	acumulado = 0
-	var nieve = actual=="nieve"
-	var caida = tiempo*(1.25 if nieve else 8.4)
+	lote.custom_aabb = AABB(Vector3(-18,-1,-16),Vector3(36,16,32))
 	for i in GOTAS:
-		var p = semillas[i]
-		p.y = fposmod(p.y-caida,14.0)-0.38
-		p.x += sin(tiempo+p.z)*0.48 if nieve else p.y*0.11
-		if absf(p.x)<area.x+0.18 and absf(p.z)<area.y+0.18: p.x += 14 if p.x<0 else -14
-		lluvia.multimesh.set_instance_transform(i,Transform3D(Basis.IDENTITY,p))
+		lote.set_instance_transform(i,Transform3D.IDENTITY)
+		var seed_pos = semillas[i]
+		lote.set_instance_custom_data(i,Color(seed_pos.x,seed_pos.y,seed_pos.z,1.0))
+	lluvia.multimesh = lote

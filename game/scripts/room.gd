@@ -50,6 +50,7 @@ static func lighting(parent: Node3D) -> DirectionalLight3D:
 	sun.shadow_bias = 0.04
 	sun.directional_shadow_max_distance = 37
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.add_to_group("gym_sun")
 	parent.add_child(sun)
 	return sun
 

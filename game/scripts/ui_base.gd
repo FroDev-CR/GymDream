@@ -13,7 +13,7 @@ var root: Control
 var accent = UITheme.ACCENT
 var ink = UITheme.INK
 var muted = UITheme.MUTED
-var botones_medidos: Array[WeakRef] = []
+var botones_visibles := {}
 var toast_label: Label
 var toast_panel: Panel
 
@@ -124,8 +124,10 @@ func button(parent: Control, text: String, pos: Vector2, size_v: Vector2, callab
 	b.pressed.connect(func(): game.gym_audio.cue("tap"))
 	b.pressed.connect(callable)
 	parent.add_child(b)
-	botones_medidos.append(weakref(b))
 	b.set_meta("ancho_boton",size_v.x)
+	b.visibility_changed.connect(_registrar_boton.bind(b))
+	b.tree_exiting.connect(_quitar_boton.bind(b))
+	_registrar_boton(b)
 	return b
 
 # Kenney Game Icons (CC0), white PNGs tinted to the button's text color.
@@ -198,15 +200,18 @@ func _bar_style(color: Color) -> StyleBoxFlat:
 	s.content_margin_bottom = 0
 	return s
 
+# The catalog has hundreds of controls. Track only buttons in visible panels.
+func _registrar_boton(b: Button):
+	if b.is_visible_in_tree(): botones_visibles[b.get_instance_id()] = b
+	else: _quitar_boton(b)
+
+func _quitar_boton(b: Button):
+	botones_visibles.erase(b.get_instance_id())
+
 func ajustar_textos():
 	# La fuente y el icono determinan el ancho real del texto, incluso al
 	# cambiar el precio o el nombre de una acción ya visible.
-	for i in range(botones_medidos.size()-1,-1,-1):
-		var control = botones_medidos[i].get_ref()
-		if not control:
-			botones_medidos.remove_at(i)
-			continue
-		if not control.is_visible_in_tree(): continue
+	for control in botones_visibles.values():
 		var ancho = float(control.get_meta("ancho_boton"))
 		var clave = [control.text,control.icon,ancho]
 		if control.get_meta("medida",[])==clave: continue

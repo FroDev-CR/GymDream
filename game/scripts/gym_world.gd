@@ -456,9 +456,15 @@ func _rebuild_obstacles():
 			if item.kind=="door" and cell==Vector2i(item.x,item.y): continue
 			if grid.is_in_boundsv(cell): grid.set_point_solid(cell,true)
 # Sky gradient and sunlight follow the calendar's time of day.
+var last_sky := []
 func _update_sky():
 	if is_instance_valid(aparcamiento): aparcamiento.actualizar(visitas_presentes())
 	var fraction = day_clock/sim.DAY_LENGTH
+	# Lighting changes far more slowly than the camera. Still react immediately to
+	# a floor switch, a new map, debug weather and construction.
+	var key = [int(fraction*1500),sim.today(),clima.forzado,map_id,active_floor,grid_size()]
+	if last_sky==key: return
+	last_sky = key
 	backdrop.set_day(fraction)
 	sun.light_color = Backdrop.colors_at(fraction).sun*Color(Mapas.DATOS[map_id].luz)
 	clima.actualizar(self,fraction)

@@ -6,7 +6,7 @@ extends RefCounted
 # refresh, the 3D resolution and the shadow map. It never steps back up in
 # the same session, so it cannot flicker between levels; the level reached
 # is remembered for the next launch on this device. Phones and tablets
-# start without antialiasing, and on dense screens the 3D is drawn at no
+# start at light quality, and on dense screens the 3D is drawn at no
 # more than 1.5 pixels per point (the interface stays sharp).
 
 const WallMirror = preload("res://scripts/wall_mirror.gd")
@@ -14,10 +14,10 @@ const SETTINGS_PATH = "user://calidad.cfg"
 const LEVELS = [
 	{"name":"Alta","msaa":Viewport.MSAA_2X,"scale":1.0,"mirror_fps":12.0,"mirror_width":480,"shadow":2048},
 	{"name":"Media","msaa":Viewport.MSAA_DISABLED,"scale":1.0,"mirror_fps":8.0,"mirror_width":400,"shadow":2048},
-	{"name":"Ligera","msaa":Viewport.MSAA_DISABLED,"scale":0.85,"mirror_fps":5.0,"mirror_width":320,"shadow":1024},
-	{"name":"Mínima","msaa":Viewport.MSAA_DISABLED,"scale":0.7,"mirror_fps":3.0,"mirror_width":240,"shadow":1024}
+	{"name":"Ligera","msaa":Viewport.MSAA_DISABLED,"scale":0.78,"mirror_fps":4.0,"mirror_width":320,"shadow":1024},
+	{"name":"Mínima","msaa":Viewport.MSAA_DISABLED,"scale":0.62,"mirror_fps":2.0,"mirror_width":240,"shadow":1024}
 ]
-const MOBILE_START = 1
+const MOBILE_START = 2
 const MAX_PIXEL_DENSITY = 1.5
 # A window of real time judged at once, and the calm time after a start or
 # a change (shaders compile, the page loads).
@@ -35,6 +35,7 @@ var settle = SETTLE
 var frames: Array = []
 var window_time = 0.0
 var enabled = true
+var touch := false
 var settings_path = SETTINGS_PATH
 # False when the player fixed a level in Ajustes: it then never changes.
 var automatic = true
@@ -45,8 +46,14 @@ func _init(target: Viewport, active: bool = true, path: String = SETTINGS_PATH):
 	settings_path = path
 	level = clampi(_saved_level(path),0,LEVELS.size()-1)
 	automatic = _saved_automatic(path)
-	if automatic and level==0 and (OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")): level = MOBILE_START
+	touch = touch_device()
+	if automatic and touch: level = maxi(level,MOBILE_START)
 	apply()
+
+static func touch_device() -> bool:
+	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"): return true
+	if OS.has_feature("web"): return JavaScriptBridge.eval("window.matchMedia('(pointer:coarse)').matches",true)==true
+	return "--phone-preview" in OS.get_cmdline_user_args()
 
 static func _saved_level(path: String) -> int:
 	var config = ConfigFile.new()
@@ -61,7 +68,7 @@ static func _saved_automatic(path: String) -> bool:
 # Choice from Ajustes: a level, or -1 to adapt again from the best one.
 func choose(value: int):
 	automatic = value<0
-	level = clampi(value,0,LEVELS.size()-1)
+	level = MOBILE_START if automatic and touch else clampi(value,0,LEVELS.size()-1)
 	apply()
 	_save_level()
 	_restart(SETTLE)
@@ -81,7 +88,17 @@ func apply():
 	WallMirror.max_width = int(settings.mirror_width)
 	if viewport==null: return
 	viewport.msaa_3d = settings.msaa
-	viewport.scaling_3d_scale = float(settings.scale)*density_factor(DisplayServer.screen_get_scale())
+	var density = DisplayServer.screen_get_scale()
+	if OS.has_feature("web"):
+		var ratio = JavaScriptBridge.eval("window.devicePixelRatio || 1",true)
+		if ratio!=null: density = float(ratio)
+	viewport.scaling_3d_scale = float(settings.scale)*density_factor(density)
+	# Keep baked contact shadows. Skip the extra geometry pass on slow GPUs.
+	if viewport.is_inside_tree():
+		for light in viewport.get_tree().get_nodes_in_group("gym_sun"):
+			if light.get_viewport()==viewport:
+				light.shadow_enabled = level<2
+				light.shadow_blur = 2.5 if level==0 else 1.0
 	RenderingServer.directional_shadow_atlas_set_size(int(settings.shadow),true)
 
 # Share of the screen's pixels the 3D needs: 1 up to 1.5 pixels per point.

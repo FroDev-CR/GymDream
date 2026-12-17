@@ -48,6 +48,7 @@ var shoe_color = Color(SHOE_COLORS[0])
 var build = 1.0
 # Which face this person has (rostro.gd); 0 takes it from the rest of the look.
 var face_seed = 0
+var street_extra := false
 # The body model's own transform at rest; strength poses lower or lay it down.
 var body_rest = Transform3D()
 # Gesture being played over the idle clip (see gestures.gd).
@@ -144,7 +145,7 @@ func _face(mat: StandardMaterial3D):
 	mat.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX
 	mat.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
 	var seed = face_seed if face_seed!=0 else hash("%s%s%s" % [model,skin_color.to_html(),hair_color.to_html()])
-	mat.detail_albedo = Rostro.textura(Rostro.rasgos(seed,model in FEMALE_MODELS,hair_color,skin_color))
+	mat.detail_albedo = Rostro.textura(Rostro.rasgos(seed,model in FEMALE_MODELS,hair_color,skin_color),street_extra)
 	mat.texture_repeat = false
 
 # Color for a surface, or a transparent color to keep the original.

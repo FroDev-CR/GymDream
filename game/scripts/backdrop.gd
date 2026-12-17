@@ -20,8 +20,12 @@ func _ready():
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+var sky_elapsed := 0.0
 func _process(delta):
-	drift += delta*0.004
+	sky_elapsed += delta
+	if sky_elapsed<0.08: return
+	drift += sky_elapsed*0.004
+	sky_elapsed = 0.0
 	queue_redraw()
 
 func set_day(fraction: float):

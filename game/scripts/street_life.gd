@@ -73,6 +73,7 @@ func spawn():
 	node.skin_color = Color(str(Content.PEOPLE[mini(Content.PEOPLE.size()-1,int(_roll("skin")*Content.PEOPLE.size()))].skin))
 	node.shirt_color = look.shirt
 	node.pants_color = look.pants
+	node.street_extra = true
 	node.apply_look(look)
 	node.position = path[0]
 	parent.add_child(node)
@@ -84,10 +85,14 @@ func spawn():
 
 func _walk(walker: Dictionary, dt: float):
 	var node: Node3D = walker.node
+	# Integrate walking every tick. Only sample the pose when it can be seen.
+	var camera = node.get_viewport().get_camera_3d()
+	var animated = camera==null or camera.is_position_in_frustum(node.global_position+Vector3.UP)
+
 	if float(walker.looking)>0.0:
 		walker.looking = float(walker.looking)-dt
 		node.rotation.y = lerp_angle(node.rotation.y,PI,minf(1.0,dt*TURN_RATE))
-		node.animate(dt,"idle")
+		if animated: node.animate(dt,"idle")
 		return
 	var path: Array = walker.path
 	var target: Vector3 = path[int(walker.index)]
@@ -105,7 +110,7 @@ func _walk(walker: Dictionary, dt: float):
 	var direction = offset.normalized()
 	node.position += direction*step
 	node.rotation.y = lerp_angle(node.rotation.y,atan2(direction.x,direction.z),minf(1.0,dt*TURN_RATE))
-	node.animate(dt,"walk",node.stride_rate(float(walker.speed)))
+	if animated: node.animate(dt,"walk",node.stride_rate(float(walker.speed)))
 
 func _remove(walker: Dictionary):
 	walkers.erase(walker)

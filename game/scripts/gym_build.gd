@@ -1727,7 +1727,8 @@ func _routine_reason(c: Dictionary,trained: bool,result: Dictionary) -> String:
 	return super._routine_reason(c,trained,result)
 
 func _update_client(c: Dictionary, dt: float):
-	if c.stage=="offsite" and c.node.visible and admision.en_fila(c.id):
+	if c.stage=="offsite" and not c.node.visible: return
+	if c.stage=="offsite" and admision.en_fila(c.id):
 		admision.avanzar(c,dt)
 	else:
 		var antes = c.stage
