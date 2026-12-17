@@ -10,6 +10,17 @@ const TEST_PATH = "user://calidad-prueba.cfg"
 
 func run(t, game):
 	_check_quality(t)
+	var button = game.ui.button(game.ui.root,"Test",Vector2.ZERO,Vector2(60,30),func(): pass)
+	var key = button.get_instance_id()
+	button.hide()
+	var hidden = not game.ui.botones_visibles.has(key)
+	button.show()
+	var restored = game.ui.botones_visibles.has(key)
+	button.free()
+	t.check(hidden and restored and not game.ui.botones_visibles.has(key),"Only visible live buttons are measured")
+	var hud = load("res://scripts/ui.gd")
+	t.check(hud.phone_canvas(Vector2i(390,800))==hud.phone_canvas(Vector2i(1170,2400)),"Phone HUD keeps the same logical size at high density")
+	t.check(hud.phone_canvas(Vector2i(844,390)).y<700,"Landscape phone has more room for touch controls")
 	_check_restyle(t,game)
 	_check_previews(t,game)
 

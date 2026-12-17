@@ -83,7 +83,84 @@ func _ready():
 	inicio.construir(self,root)
 	taller.preparar(self)
 	game.entrenador.montar(self)
+	if preload("res://scripts/quality.gd").touch_device() and get_viewport() is Window:
+		phone = true
+		get_window().size_changed.connect(_phone_layout,CONNECT_DEFERRED)
+		_phone_layout()
+		root.resized.connect(_phone_controls,CONNECT_DEFERRED)
+		_phone_controls.call_deferred()
+		root.child_entered_tree.connect(_fit_window,CONNECT_DEFERRED)
+		drawer.visibility_changed.connect(_phone_drawer)
 	refresh()
+
+var phone := false
+
+# With canvas_items + expand the camera keeps the physical aspect ratio.
+# Use fewer logical UI units on a phone, independent of its pixel density.
+static func phone_canvas(pixels: Vector2i) -> Vector2i:
+	if pixels.x < pixels.y: return Vector2i(640,760)
+	return Vector2i(960,560)
+
+func _phone_layout():
+	var window = get_window()
+	var canvas = phone_canvas(window.size)
+	if window.content_scale_size!=canvas: window.content_scale_size = canvas
+
+func _fit_window(node):
+	if not is_instance_valid(node) or not node is Control: return
+	if node.anchor_left!=0.5 or node.anchor_top!=0.5 or node.anchor_right!=0.5 or node.anchor_bottom!=0.5: return
+	if node.size.x<1 or node.size.y<1: return
+	var room = (root.size-Vector2(20,20))/node.size
+	node.pivot_offset = node.size*0.5
+	node.scale = Vector2.ONE*minf(1.0,minf(room.x,room.y))
+
+func _phone_drawer():
+	pause_button.get_parent().visible = not drawer.visible
+	business.button.visible = not drawer.visible
+	storey_bar.visible = not drawer.visible
+	shopping.visible = game.build_mode and not drawer.visible
+
+func _phone_controls():
+	var narrow = root.size.x<960
+	var actions = pause_button.get_parent()
+	actions.pivot_offset = Vector2(actions.size.x/2,actions.size.y)
+	actions.scale = Vector2.ONE*(1.47 if narrow else 1.24)
+	var lift = 106 if narrow else 0
+	cupos.scale = Vector2.ONE*1.22
+	for control in [history_button,week_button,game.entrenador.acceso,game.get("league_button")]:
+		if control is Button:
+			control.pivot_offset = Vector2(control.size.x,0)
+			control.scale = Vector2(1.17,1.14)
+	storey_bar.pivot_offset = Vector2(0,CRUZ)
+	storey_bar.scale = Vector2.ONE*1.14
+	storey_bar.offset_top = -24-CRUZ-lift
+	storey_bar.offset_bottom = -24-lift
+	business.button.offset_left = 24+(CRUZ*1.14-56)/2
+	business.button.offset_right = business.button.offset_left+56
+	business.button.offset_top = -24-CRUZ-92-lift
+	business.button.offset_bottom = -24-CRUZ-36-lift
+	var shop_lift = 92 if not narrow and root.size.x<1130 else lift
+	shopping.offset_top = -92-shop_lift
+	shopping.offset_bottom = -24-shop_lift
+	shopping.pivot_offset = shopping.size
+	shopping.scale = Vector2.ONE*(1.2 if narrow else 1.0)
+	toast_panel.offset_top = -184-(190 if narrow else 0)
+	toast_panel.offset_bottom = toast_panel.offset_top+46
+	# Keep all actions accessible when the right column reaches the bottom.
+	history.offset_top = minf(296,root.size.y-412)
+	history.offset_bottom = history.offset_top+398
+	tutorial_card.pivot_offset = Vector2(300,0)
+	tutorial_card.scale = Vector2.ONE*(1.0 if narrow else minf(1.0,(root.size.x-540)/600.0))
+	tutorial_card.offset_top = 404 if narrow else 16
+	tutorial_card.offset_bottom = tutorial_card.offset_top+72
+	var shift = 0 if narrow else 48
+	tutorial_card.offset_left = -300+shift
+	tutorial_card.offset_right = 300+shift
+	var coach_info = game.entrenador.estado.get_parent()
+	coach_info.offset_top = 84 if narrow else 16
+	coach_info.offset_bottom = coach_info.offset_top+70
+	for child in root.get_children(): _fit_window(child)
+	_fit_window(inicio.ventana)
 
 func _build_header():
 	var coin_chip = panel(root,Vector2.ZERO,Vector2(175,59),UITheme.ACCENT)
@@ -351,6 +428,7 @@ func refresh():
 	week_button.text = "Tu semana · %d/%d" % [week_panel.done_count(),Goals.GOALS_PER_WEEK]
 	week_panel.refresh()
 	business.refresh()
+	if phone: _phone_drawer()
 	gestion.actualizar()
 	ajustes.actualizar()
 	jugador.actualizar()
